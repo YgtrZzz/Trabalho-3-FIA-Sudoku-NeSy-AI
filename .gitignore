@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out.csv
+ENUNCIADO.aux
+GEMINI.md
+*.pdf
+!ENUNCIADO.pdf
+!docs/RELATORIO_SEMANA1.pdf
+!relatorio.pdf
