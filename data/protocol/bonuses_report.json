@@ -1,0 +1,106 @@
+{
+  "sudoku_9x9": [
+    {
+      "name": "easy_45",
+      "n_clues": 65,
+      "sat": true,
+      "ltn_solved": true,
+      "ltn_time": 3.741661199999726,
+      "ltn_viol": 0,
+      "lbm_solved": true,
+      "lbm_time": 0.05051370000001043,
+      "lbm_viol": 0,
+      "lbm_maxsat_solved": true,
+      "lbm_maxsat_repairs": 0,
+      "lbm_maxsat_time": 0.10393310000017664,
+      "rc2_cost": 0,
+      "rc2_time": 0.0894813999998405
+    },
+    {
+      "name": "classic_30",
+      "n_clues": 30,
+      "sat": true,
+      "ltn_solved": false,
+      "ltn_time": 14.011151599999721,
+      "ltn_viol": 32,
+      "lbm_solved": true,
+      "lbm_time": 0.28539649999993344,
+      "lbm_viol": 0,
+      "lbm_maxsat_solved": true,
+      "lbm_maxsat_repairs": 0,
+      "lbm_maxsat_time": 0.30797660000007454,
+      "rc2_cost": 0,
+      "rc2_time": 0.051335500000277534
+    },
+    {
+      "name": "unsat_31",
+      "n_clues": 31,
+      "sat": false,
+      "ltn_solved": false,
+      "ltn_time": 15.499424199999794,
+      "ltn_viol": 28,
+      "lbm_solved": false,
+      "lbm_time": 4.753489199999876,
+      "lbm_viol": 4,
+      "lbm_maxsat_solved": true,
+      "lbm_maxsat_repairs": 1,
+      "lbm_maxsat_time": 2.723630000000412,
+      "rc2_cost": 1,
+      "rc2_time": 0.02179889999979423
+    }
+  ],
+  "extra_strategies": {
+    "benchmark_30": {
+      "lbm:block_gibbs": {
+        "solved": 22,
+        "total": 30,
+        "mean_time_ms": 106.18,
+        "total_relaxed": 0
+      },
+      "lbm:parallel_tempering": {
+        "solved": 8,
+        "total": 30,
+        "mean_time_ms": 477.91,
+        "total_relaxed": 0
+      },
+      "exact:rc2_maxsat": {
+        "solved": 30,
+        "total": 30,
+        "mean_time_ms": 2.23,
+        "total_relaxed": 4
+      },
+      "hybrid:ac3+lbm+rc2": {
+        "solved": 30,
+        "total": 30,
+        "mean_time_ms": 3.32,
+        "total_relaxed": 4
+      }
+    },
+    "ltn_semantics_ablation": {
+      "product_pmean": {
+        "solved": 0,
+        "total": 6,
+        "mean_iters": 600.0,
+        "total_time_s": 84.55345850000003
+      },
+      "product_probsum": {
+        "solved": 5,
+        "total": 6,
+        "mean_iters": 312.5,
+        "total_time_s": 45.19854879999957
+      },
+      "product_orluk": {
+        "solved": 6,
+        "total": 6,
+        "mean_iters": 362.5,
+        "total_time_s": 52.891899600000215
+      },
+      "lukasiewicz": {
+        "solved": 5,
+        "total": 6,
+        "mean_iters": 404.1666666666667,
+        "total_time_s": 57.05326960000002
+      }
+    }
+  }
+}
