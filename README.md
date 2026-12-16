@@ -35,12 +35,8 @@ Trabalho-3-FIA-Sudoku-NeSy-AI/
 │   └── protocol/                    ← tabelas par a par (3 sementes), heurísticas, traces e bônus
 ├── docs/
 │   ├── ANALISE.md                   ← análise crítica completa (>= 1200 palavras, 4 integrantes)
-│   ├── CONTEXTO_COMPLETO_LLM.md     ← mega guia de contexto para uso com LLMs (ex.: Antigravity)
-│   ├── RELATORIO_SEMANA1.md / .pdf  ← guia didático da Semana 1 (KB + LTN)
-│   ├── RELATORIO_SEMANA2.md / .pdf  ← guia didático da Semana 2 (LBM + MaxSAT)
-│   ├── RELATORIO_SEMANA3.md / .pdf  ← guia didático da Semana 3 + Bônus PF
-│   ├── ROTEIRO_APRESENTACAO.md/.pdf ← roteiro de apresentação dividido em 2 apresentadores
-│   ├── teoria.md / neurosymbolic_resumo.md
+│   ├── teoria.md
+│   └── neurosymbolic_resumo.md
 ├── sudoku/
 │   ├── kb.py                        ← KB proposicional R1–R5 (448 + p cláusulas) + DIMACS CNF
 │   ├── ltn_solver.py                ← LTN (LTNtorch 1.0.2 + AggregProbSum)
