@@ -1,5 +1,7 @@
 torch>=2.0
-ltn>=2.0
+LTNtorch>=1.0
 numpy>=1.24
 scipy>=1.10
 pandas>=2.0
+python-sat>=1.8
+pytest>=8.0

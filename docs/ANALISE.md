@@ -1,6 +1,6 @@
 # Análise Crítica — Trabalho 3: Raciocínio em NeSy AI (Sudoku 4×4 com LTN, LBM e MaxSAT)
 
-**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida  
+**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
 **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — Prof. Edjard Mota (ICOMP/UFAM)  
 **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI
 
@@ -194,7 +194,7 @@ Somatório das cláusulas violadas nas execuções que falharam ao longo de toda
 
 ---
 
-## 4. Trace de Resolução (4 Casos Completos) — por Gilson Martins Almeida
+## 4. Trace de Resolução (4 Casos Completos) — por Ygor Gutierrz Pereira e André Silveira Cavalcanti
 
 Abaixo apresentamos **4 casos reais e completos** extraídos diretamente de `data/protocol/protocol_report.json` (`seed=0`), cobrindo: (1) LBM + MaxSAT(`degree`) em UNSAT expondo erro R1; (2) LBM + MaxSAT(`greedy`) em UNSAT demonstrando os dois regimes e a iteração extra do `greedy`; (3) LTN + MaxSAT(`degree`) em UNSAT com curva `SatAgg`/`loss`; e (4) LTN + MaxSAT(`degree`) resgatando mínimo local em tabuleiro SAT difícil.
 
@@ -313,7 +313,7 @@ Abaixo apresentamos **4 casos reais e completos** extraídos diretamente de `dat
 
 ---
 
-## 5. Referências Consultadas — por Gilson Martins Almeida
+## 5. Referências Consultadas — por Sofia Cavalcante Braga e Tiago Gil de Brito
 
 1. **Tran, S., Mota, E., & d'Avila Garcez, A. (2026).** *Reasoning in Neurosymbolic AI: Logical Boltzmann Machines.* Material da disciplina Fundamentos de IA (ICOMP/UFAM) e `docs/teoria.md` / `docs/neurosymbolic_resumo.md`.
 2. **Badreddine, S., d'Avila Garcez, A., Serafini, L., & Spranger, M. (2022).** Logic Tensor Networks. *Artificial Intelligence*, 303, 103649.

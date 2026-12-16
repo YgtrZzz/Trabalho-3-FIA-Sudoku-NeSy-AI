@@ -1,8 +1,8 @@
 # Guia Didático Completo — Semana 1 (KB Proposicional, LTN e Logging)
 
-> **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — **Prof. Edjard Mota** (ICOMP/UFAM)
-> **Projeto:** Trabalho 3 — *Raciocínio em NeSy AI: Sudoku 4×4 com LTN, LBM e MaxSAT*
-> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida
+> **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — **Prof. Edjard Mota** (ICOMP/UFAM)  
+> **Projeto:** Trabalho 3 — *Raciocínio em NeSy AI: Sudoku 4×4 com LTN, LBM e MaxSAT*  
+> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
 > **Objetivo deste documento:** explicar de forma clara, intuitiva e tecnicamente rigorosa **tudo o que foi construído na Semana 1**, **como funciona cada equação e cada bloco de código**, **quais armadilhas reais encontramos e resolvemos** e **como defender essas escolhas no relatório e na apresentação**.
 
 ---

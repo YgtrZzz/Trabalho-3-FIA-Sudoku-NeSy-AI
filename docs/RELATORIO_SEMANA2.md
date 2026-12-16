@@ -3,7 +3,7 @@
 > **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — **Prof. Edjard Mota** (ICOMP/UFAM)  
 > **Projeto:** Trabalho 3 — *Raciocínio em NeSy AI: Sudoku 4×4 com LTN, LBM e MaxSAT*  
 > **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI  
-> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida  
+> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
 > **Objetivo deste documento:** explicar de forma clara, intuitiva e rigorosa **tudo o que foi construído na Semana 2** — a *Logical Boltzmann Machine* (LBM) com Simulated Annealing incremental $O(1)$, o experimento generativo a partir do vazio e o laço simbólico de reparo *MaxSAT* com **todas as 3 heurísticas obrigatórias** (`degree`, `random`, `greedy`) — além dos achados científicos, decisões de engenharia e guia de defesa para a apresentação.
 
 ---

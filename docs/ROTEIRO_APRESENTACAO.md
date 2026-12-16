@@ -4,7 +4,7 @@
 > **Projeto:** Trabalho 3 — *Raciocínio em NeSy AI: Sudoku 4×4 com LTN, LBM e MaxSAT* (+ 3 Bônus PF)  
 > **Peso da Apresentação:** **10%** da nota do trabalho  
 > **Formato:** **2 Apresentadores** (divisão equilibrada 50% / 50%) — calibrado para **12 minutos** (com indicação de corte rápido para **10 min** ou expansão para **15 min**) + 3–5 min de perguntas  
-> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida
+> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito
 
 ---
 
@@ -27,7 +27,7 @@ flowchart LR
 ## 2. Parte 1 — Roteiro do Apresentador 1 (Slides 1 a 6 | 0:00 – 6:00)
 
 ### Slide 1 — Capa e Problema (0:00 – 0:45)
-- **O que mostrar no slide:** Título do trabalho, nomes dos 5 integrantes, link do repositório GitHub e o diagrama das 3 formas de raciocínio sobre a **mesma KB** (LTN = diferenciação, LBM = amostragem generativa, MaxSAT = reparo simbólico).
+- **O que mostrar no slide:** Título do trabalho, nomes dos 4 integrantes, link do repositório GitHub e o diagrama das 3 formas de raciocínio sobre a **mesma KB** (LTN = diferenciação, LBM = amostragem generativa, MaxSAT = reparo simbólico).
 - **Fala sugerida:**
   > *"Bom dia/boa tarde, professor e colegas. Nós implementamos e comparamos três mecanismos de raciocínio em IA Neuro-Simbólica sobre exatamente a mesma Base de Conhecimento do Sudoku 4×4: LTN por diferenciação, LBM por amostragem generativa e MaxSAT por reparo simbólico — além dos três bônus da Prova Final: extensão para 9×9, estratégias extras de raciocínio e o relatório técnico no formato SBC. Eu vou apresentar a modelagem da KB, o LTN e a LBM; na sequência, [nome do Apresentador 2] apresenta o MaxSAT, os resultados experimentais par a par nos 30 tabuleiros e os três bônus."*
 

@@ -2,7 +2,7 @@
 
 **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica)  
 **Professor:** Edjard Mota — ICOMP/UFAM (`edjard@icomp.ufam.edu.br`)  
-**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida  
+**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
 **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI
 
 ---
@@ -34,9 +34,12 @@ Trabalho-3-FIA-Sudoku-NeSy-AI/
 │   ├── results_benchmark_30.csv     ← resultados completos dos 4 métodos base (seed=0)
 │   └── protocol/                    ← tabelas par a par (3 sementes), heurísticas, traces e bônus
 ├── docs/
-│   ├── ANALISE.md                   ← análise crítica completa (>= 1200 palavras, 5 integrantes)
+│   ├── ANALISE.md                   ← análise crítica completa (>= 1200 palavras, 4 integrantes)
+│   ├── CONTEXTO_COMPLETO_LLM.md     ← mega guia de contexto para uso com LLMs (ex.: Antigravity)
 │   ├── RELATORIO_SEMANA1.md / .pdf  ← guia didático da Semana 1 (KB + LTN)
 │   ├── RELATORIO_SEMANA2.md / .pdf  ← guia didático da Semana 2 (LBM + MaxSAT)
+│   ├── RELATORIO_SEMANA3.md / .pdf  ← guia didático da Semana 3 + Bônus PF
+│   ├── ROTEIRO_APRESENTACAO.md/.pdf ← roteiro de apresentação dividido em 2 apresentadores
 │   ├── teoria.md / neurosymbolic_resumo.md
 ├── sudoku/
 │   ├── kb.py                        ← KB proposicional R1–R5 (448 + p cláusulas) + DIMACS CNF
@@ -68,7 +71,8 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 
-pip install torch LTNtorch numpy scipy pandas python-sat pytest
+pip install -r requirements.txt
+# (instala torch, LTNtorch, numpy, scipy, pandas, python-sat e pytest)
 ```
 
 ### Comandos de Reprodução

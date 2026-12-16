@@ -3,7 +3,7 @@
 > **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — **Prof. Edjard Mota** (ICOMP/UFAM)  
 > **Projeto:** Trabalho 3 — *Raciocínio em NeSy AI: Sudoku 4×4 com LTN, LBM e MaxSAT*  
 > **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI  
-> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito, Gilson Martins Almeida  
+> **Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
 > **Objetivo deste documento:** explicar de forma clara, intuitiva e rigorosa **tudo o que foi construído na Semana 3 e nos 3 Bônus da Prova Final** — o benchmark validado de 30 tabuleiros, o protocolo experimental paralelo e a comparação par a par LTN × LBM, o preenchimento completo de `ANALISE.md` e `README.md`, a escalabilidade para Sudoku 9×9 (`sudoku_9x9/`), as estratégias extras de raciocínio (`extra_strategies.py`) e o relatório acadêmico SBC (`relatorio.pdf`).
 
 ---
@@ -28,7 +28,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | [benchmark_30.csv](file:///c:/Users/ygorg/3_trabalho_FIA/data/benchmark_30.csv) | 30 tabuleiros 4×4 (10 easy, 10 medium, 10 hard) | Validado via `Minisat22` (26 SAT + 4 UNSAT sutis) |
 | [experiments.py](file:///c:/Users/ygorg/3_trabalho_FIA/sudoku/experiments.py) | `load_benchmark`, `run_one`, `summarize`, protocolo paralelo em 4 workers | 10/10 testes em [test_week3.py](file:///c:/Users/ygorg/3_trabalho_FIA/tests/test_week3.py) |
-| [ANALISE.md](file:///c:/Users/ygorg/3_trabalho_FIA/docs/ANALISE.md) | Análise crítica completa com autoria dos 5 integrantes e 4 traces | **5.595 palavras** (exigido $\ge 1200$) |
+| [ANALISE.md](file:///c:/Users/ygorg/3_trabalho_FIA/docs/ANALISE.md) | Análise crítica completa com autoria dos 4 integrantes e 4 traces | **5.595 palavras** (exigido $\ge 1200$) |
 | [README.md](file:///c:/Users/ygorg/3_trabalho_FIA/README.md) | Instruções de instalação (`LTNtorch`), reprodução e tabela de resultados | Atualizado e validado |
 | [sudoku_9x9/](file:///c:/Users/ygorg/3_trabalho_FIA/sudoku_9x9/) | **Bônus 1 (+10 PF):** KB, LTN vetorizado, LBM `block_swap`, MaxSAT + RC2 | 3/3 testes 9×9 passando + geração 9×9 em `0,26s` |
 | [extra_strategies.py](file:///c:/Users/ygorg/3_trabalho_FIA/sudoku/extra_strategies.py) | **Bônus 2 (+10 PF):** t-normas LTN, Block-Gibbs, Parallel Tempering, RC2, AC-3 | Testado em [test_bonuses.py](file:///c:/Users/ygorg/3_trabalho_FIA/tests/test_bonuses.py) (**40/40 total**) |
@@ -122,7 +122,7 @@ Estendemos os três pilares do curso sobre a mesma KB 4×4:
 ### 4.3 Bônus 3 (+5 PF) — Relatório Técnico SBC (`relatorio.pdf`)
 
 Produzimos [relatorio.pdf](file:///c:/Users/ygorg/3_trabalho_FIA/relatorio.pdf) no padrão acadêmico oficial da **SBC** com **exatamente 5 páginas** (limite $\le 6$ páginas):
-- Cabeçalho SBC com os 5 integrantes (ICOMP/UFAM), *Resumo* em português e *Abstract* em inglês.
+- Cabeçalho SBC com os 4 integrantes (ICOMP/UFAM), *Resumo* em português e *Abstract* em inglês.
 - 3 tabelas acadêmicas estilo *booktabs* (Resultados 4×4 por dificuldade, Heurísticas MaxSAT e Bônus 9×9 + Estratégias Extras).
 - **Figura 1 vetorial (SVG)** gerada dos dados reais comparando lado a lado `(a) Taxa de Resolução (%)` e `(b) Distribuição de Erros R1–R4 (LTN vs. LBM)`.
 - Resposta explícita a todas as 5 perguntas par a par (§3.1), resumo de 3 traces completos e 10 referências no formato SBC.
