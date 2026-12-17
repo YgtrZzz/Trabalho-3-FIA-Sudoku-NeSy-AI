@@ -1,6 +1,6 @@
 # Análise Crítica — Trabalho 3: Raciocínio em NeSy AI (Sudoku 4×4 com LTN, LBM e MaxSAT)
 
-**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
+**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito da Encarnação  
 **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica) — Prof. Edjard Mota (ICOMP/UFAM)  
 **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI
 
@@ -170,7 +170,7 @@ Somatório das cláusulas violadas nas execuções que falharam ao longo de toda
 
 ---
 
-### 3.2 Discussão Geral — por Tiago Gil de Brito
+### 3.2 Discussão Geral — por Tiago Gil de Brito da Encarnação
 
 6. **Quando o LTN foi melhor? Por quê?**  
    Em termos de taxa de resolução e velocidade pura sobre a KB booleana do Sudoku 4×4, o LTN não superou a LBM em nenhuma instância (`ltn_only = 0`). Contudo, o LTN brilha conceitualmente em **dois cenários que o Sudoku puro não explora diretamente**: (i) quando o raciocínio exige **integração ponta a ponta por retropropagação** com redes neurais perceptuais (por exemplo, ler dígitos manuscritos de imagens MNIST e impor as regras do Sudoku no mesmo grafo diferenciável — impossível diretamente com flips discretos sem estimadores de gradiente estocástico); e (ii) pela **interpretação graduada (fuzzy)** de quão próxima uma configuração está da satisfatibilidade (`SatAgg` contínuo em $[0,1]$). Adicionalmente, nossa ablação do Bônus 2 provou que trocar o agregador existencial por `AggregOrLuk` ($\min(1, \sum x_i)$) eleva o LTN de `5/6` (`product_probsum`) para **6/6 (100%)** nas instâncias SAT testadas (enquanto o padrão `AggregPMean` do `LTNtorch` fica em **0/6**!).
@@ -313,7 +313,7 @@ Abaixo apresentamos **4 casos reais e completos** extraídos diretamente de `dat
 
 ---
 
-## 5. Referências Consultadas — por Sofia Cavalcante Braga e Tiago Gil de Brito
+## 5. Referências Consultadas — por Sofia Cavalcante Braga e Tiago Gil de Brito da Encarnação
 
 1. **Tran, S., Mota, E., & d'Avila Garcez, A. (2026).** *Reasoning in Neurosymbolic AI: Logical Boltzmann Machines.* Material da disciplina Fundamentos de IA (ICOMP/UFAM) e `docs/teoria.md` / `docs/neurosymbolic_resumo.md`.
 2. **Badreddine, S., d'Avila Garcez, A., Serafini, L., & Spranger, M. (2022).** Logic Tensor Networks. *Artificial Intelligence*, 303, 103649.

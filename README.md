@@ -2,7 +2,7 @@
 
 **Disciplina:** Fundamentos de Inteligência Artificial (IA Neuro-Simbólica)  
 **Professor:** Edjard Mota — ICOMP/UFAM (`edjard@icomp.ufam.edu.br`)  
-**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito  
+**Equipe:** Ygor Gutierrz Pereira, André Silveira Cavalcanti, Sofia Cavalcante Braga, Tiago Gil de Brito da Encarnação  
 **Repositório:** https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI
 
 ---
