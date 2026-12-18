@@ -16,7 +16,7 @@ Implementação completa e análise experimental comparativa de **três mecanism
 3. **MaxSAT Repair (`sudoku/maxsat_repair.py`)** — raciocínio *simbólico* sobre *hard/soft clauses* com as **3 heurísticas obrigatórias** (`degree`, `random`, `greedy`) em arquitetura de dois regimes (mínimo local vs. tabuleiro inconsistente UNSAT).
 4. **Bônus 1 (+10 PF) — `sudoku_9x9/`:** escala completa para Sudoku 9×9 (729 variáveis, 11.988 cláusulas base, LTN vetorizado, LBM $O(1)$ + geração 9×9 do vazio, MaxSAT 3 heurísticas + oráculo exato `RC2`).
 5. **Bônus 2 (+10 PF) — `sudoku/extra_strategies.py`:** semânticas fuzzy alternativas no LTN (`product_orluk`, `lukasiewicz`, `product_pmean`), *Block-Gibbs* por célula, *Parallel Tempering* (Replica Exchange MCMC), oráculo exato Partial MaxSAT (`RC2` / WCNF) e híbrido NeSy `AC-3 + LBM + RC2`.
-6. **Bônus 3 (+5 PF) — `relatorio.pdf`:** relatório técnico no formato SBC ($\le 6$ páginas).
+6. **Bônus 3 (+5 PF) — `relatorio.pdf` e `paper/`:** relatório técnico no formato SBC ($\le 6$ páginas) em Português e Inglês, acompanhado dos códigos-fonte LaTeX auto-contidos (`relatorio_pt.tex`, `relatorio_en.tex`).
 
 ---
 
@@ -25,7 +25,12 @@ Implementação completa e análise experimental comparativa de **três mecanism
 ```text
 Trabalho-3-FIA-Sudoku-NeSy-AI/
 ├── README.md                        ← instruções de reprodução e tabela de resultados
-├── relatorio.pdf                    ← Bônus 3 (+5 PF): relatório técnico SBC (<= 6 páginas)
+├── relatorio.pdf                    ← Bônus 3 (+5 PF): relatório técnico SBC em PT (<= 6 páginas)
+├── paper/                           ← versões completas do relatório (PDF + código LaTeX)
+│   ├── relatorio_pt.pdf             ← relatório técnico SBC em Português (PDF)
+│   ├── relatorio_en.pdf             ← relatório técnico SBC em Inglês (PDF)
+│   ├── relatorio_pt.tex             ← código-fonte LaTeX (Português, com Figura 1 em TikZ)
+│   └── relatorio_en.tex             ← código-fonte LaTeX (Inglês, com Figura 1 em TikZ)
 ├── ENUNCIADO.tex / ENUNCIADO.pdf    ← enunciado oficial da disciplina
 ├── requirements.txt
 ├── data/
@@ -130,6 +135,6 @@ python -m sudoku.extra_strategies
 - **Geração a partir do vazio (LBM):** **17/20** válidos (`16` únicos) em `0,52s` com 1 restart (**20/20** válidos, `19` únicos com 3 restarts).
 - **Bônus 1 (`sudoku_9x9/`):** LBM 9×9 resolveu `easy_45` em `0,05s`, `classic_30` (30 pistas) em `0,29s`, gerou Sudoku 9×9 válido do vazio em `0,26s` e LBM+MaxSAT corrigiu o 9×9 UNSAT em **1 reparo** (`relaxed=[(1,3)]`, igualando o oráculo `RC2`); LTN 9×9 resolveu `easy_45` em `3,74s` (25 iterações).
 - **Bônus 2 (`extra_strategies.py`):** ablação fuzzy no LTN (`product_pmean`: 0/6 → `product_probsum`: 5/6 → `lukasiewicz`: 5/6 → **`product_orluk`: 6/6**); `Block-Gibbs` (`22/26` SAT, `106 ms`); `Parallel Tempering` (`8/26` SAT, `478 ms`); oráculo `RC2` (`30/30`, `2,23 ms`) e híbrido `AC-3 + LBM + RC2` (`30/30`, `3,32 ms`).
-- **Bônus 3 (`relatorio.pdf`):** relatório técnico completo em formato SBC ($\le 6$ páginas) na raiz do repositório.
+- **Bônus 3 (`relatorio.pdf` / `paper/`):** relatório técnico completo em formato SBC ($\le 6$ páginas) em [Português (PDF)](paper/relatorio_pt.pdf) e [Inglês (PDF)](paper/relatorio_en.pdf), com códigos-fonte LaTeX auto-contidos em [`paper/relatorio_pt.tex`](paper/relatorio_pt.tex) e [`paper/relatorio_en.tex`](paper/relatorio_en.tex).
 
 Análise crítica completa e traces passo a passo disponíveis em [`docs/ANALISE.md`](docs/ANALISE.md).

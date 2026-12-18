@@ -8,3 +8,4 @@ GEMINI.md
 *.pdf
 !ENUNCIADO.pdf
 !relatorio.pdf
+!paper/*.pdf

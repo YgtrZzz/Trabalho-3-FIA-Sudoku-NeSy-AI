@@ -1,0 +1,273 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Encoding, language, and typography (SBC style) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{mathptmx} % Times New Roman text + math
+\usepackage{geometry}
+\geometry{a4paper, top=24mm, bottom=20mm, left=24mm, right=24mm}
+
+% --- Math, tables, colors, figures, hyperlinks ---
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{cLtn}{HTML}{3B82F6}
+\definecolor{cLbm}{HTML}{10B981}
+\definecolor{cLtnMs}{HTML}{1D4ED8}
+\definecolor{cLbmMs}{HTML}{047857}
+\definecolor{cErrLtn}{HTML}{2563EB}
+\definecolor{cErrLbm}{HTML}{DC2626}
+\definecolor{cGrid}{HTML}{E5E7EB}
+\definecolor{cBoxBg}{HTML}{FAFAFA}
+\definecolor{cBoxBorder}{HTML}{666666}
+
+\setlength{\parindent}{14pt}
+\setlength{\parskip}{2.5pt}
+\linespread{1.08}
+
+\begin{document}
+
+% --- SBC Header ---
+\begin{center}
+  {\fontsize{14.5}{17.5}\selectfont\bfseries
+    Reasoning in Neuro-Symbolic Artificial Intelligence:\\
+    A Comparative Study of LTN, LBM, and MaxSAT on $4\times 4$ and $9\times 9$ Sudoku\par}
+  \vspace{8pt}
+  {\normalsize\bfseries
+    Ygor Gutierrz Pereira, Andr\'e Silveira Cavalcanti,\\
+    Sofia Cavalcante Braga, Tiago Gil de Brito da Encarna\c{c}\~ao\par}
+  \vspace{4pt}
+  {\small
+    Institute of Computing (ICOMP) --- Federal University of Amazonas (UFAM)\\
+    Manaus --- AM --- Brazil \quad $|$ \quad Course: Foundations of AI (Prof. Edjard Mota)\\
+    \url{https://github.com/YgtrZzz/Trabalho-3-FIA-Sudoku-NeSy-AI}\par}
+\end{center}
+\vspace{6pt}
+
+% --- SBC Abstract ---
+\begin{quote}
+\small\itshape
+\noindent\textbf{\upshape Abstract.}
+This paper investigates and experimentally compares three Neuro-Symbolic AI (NeSy AI) reasoning paradigms over a shared propositional Sudoku Knowledge Base (KB): Logic Tensor Networks (LTN, differentiable fuzzy logic), Logical Boltzmann Machines (LBM, generative energy-based sampling), and MaxSAT Repair (symbolic hard/soft clause relaxation using degree, random, and greedy heuristics). On a 30-board $4\times 4$ benchmark formally validated with Minisat22 (26 SAT and 4 subtle UNSAT instances), we demonstrate that: (i) replacing \texttt{AggregPMean} with \texttt{AggregProbSum}/\texttt{AggregOrLuk} makes LTN viable in Product Real Logic (raising performance from 0\% to 63.3\% raw and 100\% in ablation with \texttt{OrLuk}); (ii) LBM with $O(1)$ incremental updates and conditional clamping solves 100\% of SAT boards in 99~ms (296$\times$ faster than LTN), achieves 30/30 with MaxSAT(\texttt{degree}) in 126~ms, and generates valid solutions starting from empty boards; and (iii) pairwise comparison across 3 seeds exposes profound structural contrasts in violation patterns (R1~=~0\% in LTN via \texttt{argmax} vs.\ R1~=~15.2\% in LBM). We further scale the architecture to $9\times 9$ Sudoku (729 variables, 11,988 clauses) and evaluate extra reasoning strategies (Block-Gibbs, Parallel Tempering, exact \texttt{RC2} Partial MaxSAT oracle, and an AC-3 neuro-symbolic hybrid).
+\end{quote}
+
+\section{Introduction}
+The integration of subsymbolic learning and formal logical reasoning lies at the core of Neuro-Symbolic Artificial Intelligence (NeSy AI) [Tran, Mota, and d'Avila Garcez 2026]. Tightly coupled constraint satisfaction problems, such as Sudoku, offer a controlled testbed for studying how distinct mechanisms operate over the exact \emph{same} set of logical axioms: instead of blind search over $4^{16}$ grids in the $4\times 4$ case (or $9^{81}$ in $9\times 9$), the entire semantics of the problem is declared as a Knowledge Base (KB) in Conjunctive Normal Form (CNF).
+
+In this work, we implement and critically compare three complementary paradigms over the same $4\times 4$ Sudoku KB: (1)~\textbf{LTN} [Badreddine et al. 2022], which relaxes logical axioms into differentiable fuzzy logic and reasons via gradient descent; (2)~\textbf{LBM} [Tran, Mota, and d'Avila Garcez 2026], which translates CNF clauses into energy terms of a generalized Boltzmann machine and reasons via generative stochastic sampling; and (3)~\textbf{MaxSAT Repair} [Orvalho, Aleny\`a, and Many\`a 2026], which treats initial clues as \emph{soft clauses} and triggers three symbolic heuristics (\texttt{degree}, \texttt{random}, \texttt{greedy}) whenever the continuous or stochastic engines violate the KB. Additionally, we investigate the scalability of the architecture on $9\times 9$ Sudoku (729 variables, 11,988 clauses) and evaluate extra reasoning strategies (alternative t-norms in LTN, \emph{Block-Gibbs}, \emph{Parallel Tempering}, exact Partial MaxSAT via \texttt{RC2}, and an \texttt{AC-3+LBM+RC2} hybrid).
+
+\section{Knowledge Base and the Three Reasoning Mechanisms}
+Given a board $T \in \{0,1,\dots,N\}^{N\times N}$ ($0$ denotes an empty cell), we define $N^3$ propositional variables $x_{r,c,k}$ meaning ``cell $(r,c)$ contains digit $k$'', 1-indexed in DIMACS format as $\mathrm{var}(r,c,k) = (r-1)N^2 + (c-1)N + k$. The structural existence (\emph{at-least-one}) and uniqueness (\emph{at-most-one}) rules per cell (\textbf{R1}), row (\textbf{R2}), column (\textbf{R3}), and $\sqrt{N}\times\sqrt{N}$ block (\textbf{R4}) produce exactly $4 \cdot \bigl[N^2 + N^2 \binom{N}{2}\bigr]$ base clauses (without deduplicating R4b against R2b/R3b): \textbf{448 clauses} over 64 variables in $4\times 4$ (112 per rule) and \textbf{11,988 clauses} over 729 variables in $9\times 9$ (2,997 per rule). Each clue $T_{r,c}=k^\ast \neq 0$ adds a unit clause $x_{r,c,k^\ast}$ (\textbf{R5}). The soundness and completeness of the $4\times 4$ KB were formally proved via \texttt{Minisat22} by enumerating all \textbf{288 valid models} of the empty board.
+
+\subsection{Logic Tensor Networks (LTN --- Differentiation)}
+In LTN, the predicate $x(r,c,k) = \sigma(\theta_{r,c,k}) \in (0,1)$ is trained with \texttt{Adam} by minimizing $\mathcal{L} = (1 - \mathrm{SatAgg}(R_1, R_2, R_3, R_4)) + \lambda\,\mathcal{L}_{\text{prefilled}}$, using stable \emph{Product Real Logic} in \texttt{LTNtorch 1.0.2} (\texttt{AndProd}, \texttt{ImpliesReichenbach}, \texttt{AggregPMeanError(p=2)} for $\forall$/\texttt{SatAgg}). We empirically identified a crucial theoretical finding: the default existential aggregator \texttt{AggregPMean(p=2)} evaluates a perfect \emph{one-hot} vector $[1,0,0,0]$ as $4^{-1/2}=0.50$ and increases to $0.707$ on $[1,1,0,0]$, generating gradients that directly compete with the uniqueness constraint \texttt{at\_most} (0/6 solve rate in ablation!). We implemented the native aggregator \texttt{AggregProbSum}, $A_{\text{PS}}(\mathbf{u}) = 1 - \prod_i(1 - \pi_1(u_i))$, the exact $n$-ary dual of \texttt{AndProd}, which saturates at $\approx 1.0$ for \emph{one-hot} vectors without rewarding duplicates. For $9\times 9$ (\texttt{sudoku\_9x9/ltn\_solver.py}), we vectorized the exact same semantics directly over $(9,9,9)$ PyTorch tensors.
+
+\subsection{Logical Boltzmann Machines (LBM --- Generative Sampling)}
+Extending an RBM [Hinton 2002], LBM maps each clause $C_i$ of the KB to a penalty $\phi_i(\mathbf{x}) = \prod_{\ell \in C_i}(1 - \mathrm{val}_{\mathbf{x}}(\ell)) \ge 0$, defining the extended energy $E_{\text{LBM}}(\mathbf{x}) = \lambda \sum_i \phi_i(\mathbf{x})$ and the Boltzmann distribution $p(\mathbf{x}) = \frac{1}{Z} e^{-E_{\text{LBM}}(\mathbf{x})}$. Since $E_{\text{LBM}}(\mathbf{x}) = 0 \iff \mathbf{x} \models \text{KB}$, all probability mass concentrates on valid solutions: \textbf{sampling from $p(\mathbf{x})$ means generating solutions}, including from an empty board.
+
+For inference via \emph{Simulated Annealing} (Metropolis-Hastings), we exploit the sparsity of the logical graph: each variable occurs in only 16--17 clauses in $4\times 4$ (36--37 in $9\times 9$). By maintaining a variable$\to$clause inverted index and \texttt{sat\_counts[c]} counters, we compute $\Delta E = \lambda \Delta_{\text{viol}}$ in \textbf{$O(1)$} time ($\sim 3\;\mu$s/step; 60,000 steps in $\sim 0.20$~s, numerically verified to error $<10^{-12}$). Empirical calibrations revealed two decisive physical requirements: (1)~\emph{clamping} the observed R5 clues as visible units to perform conditional inference $p(\mathbf{x}_{\text{free}} \mid \mathbf{x}_{\text{clues}})$ (avoiding shallow local minima where 448 R1--R4 clauses overwhelm 4 unit R5 clauses); and (2)~tuning $\tau_{\text{init}}=15.0$ for $\lambda=10.0$ ($e^{-10/15} \approx 0.513$ vs.\ $e^{-10/5} \approx 0.135$). In $9\times 9$, we added structured intra-$3\times 3$-block \texttt{block\_swap} moves [Lewis 2007] that preserve $R_1=R_4=R_5=0$ with exact incremental updates of $R_2+R_3$.
+
+\subsection{MaxSAT Repair (Symbolic Reasoning over Hard/Soft Clauses)}
+Whenever the solver returns a candidate solution $s$ with violations, the \texttt{repair()} loop distinguishes R1--R4 (\emph{hard clauses}) from R5 (\emph{soft clauses}) and operates in two regimes: (A)~if the selected cells are not clues, it applies partial refinement preserving all R5 clues while freeing the chosen cells together with their conflict neighbors (using a tabu set to prevent cycles); (B)~if an R5 clue is chosen or partial refinement stalls (UNSAT case), it relaxes that clue in the active KB and re-invokes the solver. We implemented all three mandatory heuristics: \texttt{degree} (cells participating in the most violated clauses [Morris 1993; Dechter 2003]), \texttt{random} (stochastic baseline [Selman, Kautz, and Cohen 1994]), and \texttt{greedy} (greedy selection minimizing residual violations [Cai and Lei 2020], accounting for \texttt{\_eval\_literal} returning 0 when a cell is cleared without initializing the criterion to $v_{\text{before}}$).
+
+\section{Experimental Protocol and Main Results}
+We generated and formally verified via \texttt{Minisat22} the benchmark \texttt{data/benchmark\_30.csv} comprising 30 distinct $4\times 4$ boards (incorporating all 6 boards from \texttt{sample\_boards.csv}): \textbf{10 easy} (10 unique SAT, 4--8 clues), \textbf{10 medium} (9 unique SAT with 4--5 clues + 1 subtle UNSAT without direct conflicts), and \textbf{10 hard} (4 minimal 4-clue unique SAT + 3 multi-solution with 2--3 solutions + 3 subtle UNSAT relaxable by 1 clue). We ran the 4 baseline methods (\texttt{seed=0}, \texttt{timeout=120s}, \texttt{LTN max\_iter=2000}, \texttt{LBM 3$\times$20,000 steps}), the 3-seed pairwise comparison (\texttt{0, 1, 2}), all 3 MaxSAT heuristics, and empty-board generation.
+
+\begin{table}[htbp]
+\centering
+\caption{Method performance by difficulty on \texttt{data/benchmark\_30.csv} (30 boards, \texttt{seed=0}, \texttt{timeout=120s}).}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Easy} & \textbf{Medium} & \textbf{Hard} & \textbf{Total (30)} & \textbf{Mean} & \textbf{Resid.} & \textbf{Mean} \\
+ & \textbf{(10 SAT)} & \textbf{(9 SAT / 1 UNSAT)} & \textbf{(7 SAT / 3 UNSAT)} & & \textbf{Time (s)} & \textbf{Viol.} & \textbf{Repairs} \\
+\midrule
+LTN & 9/10 (12.38s) & 5/10 (37.77s) & 5/10 (37.53s) & 19/30 (63.3\%) & 29.229 & 3.00 & 0.00 \\
+LBM & \textbf{10/10 (0.013s)} & 9/10 (0.074s) & 7/10 (0.209s) & 26/30 (86.7\%) & \textbf{0.099} & 0.60 & 0.00 \\
+LTN + MaxSAT(\texttt{degree}) & 9/10 (19.77s) & 6/10 (66.70s) & 6/10 (63.88s) & 21/30 (70.0\%) & 50.119 & 2.33 & 3.07 \\
+\textbf{LBM + MaxSAT(\texttt{degree})} & \textbf{10/10 (0.013s)} & \textbf{10/10 (0.087s)} & \textbf{10/10 (0.277s)} & \textbf{30/30 (100\%)} & \textbf{0.126} & \textbf{0.00} & \textbf{0.20} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of the three MaxSAT heuristics across the 30 boards (in parentheses: mean restricted to triggered cases).}
+\label{tab:heuristics}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Heuristic} & \textbf{LBM Solved} & \textbf{LBM Repairs \emph{(4 UNSAT)}} & \textbf{LBM Time (s) \emph{(4 UNSAT)}} & \textbf{LTN Solved} & \textbf{LTN Repairs \emph{(11 failures)}} & \textbf{LTN Time (s)} \\
+\midrule
+\textbf{\texttt{degree}} & \textbf{30 / 30} & \textbf{0.20} \emph{(1.50)} & \textbf{0.126} \emph{(0.599)} & \textbf{21 / 30} & \textbf{3.07} \emph{(8.36)} & 50.12 \\
+\texttt{random} & 30 / 30 & 0.23 \emph{(1.75)} & 0.144 \emph{(0.737)} & 21 / 30 & 3.07 \emph{(8.36)} & 49.97 \\
+\texttt{greedy} & 30 / 30 & 0.30 \emph{(2.25)} & 0.172 \emph{(0.946)} & 20 / 30 & 3.37 \emph{(9.18)} & 51.39 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent Table~\ref{tab:main} shows that LBM solved \textbf{26/26 (100\%)} of SAT instances in \textbf{0.099~s} on average (296$\times$ faster than LTN) and reached \textbf{30/30 (100\%)} in \textbf{0.126~s} with MaxSAT(\texttt{degree}). In Table~\ref{tab:heuristics}, \texttt{degree} won on both solvers because it directly targets the highest-degree conflict \emph{hub} in the violated-clause graph, whereas \texttt{greedy} spends an extra iteration on UNSAT boards by initially avoiding the immediate penalty of clearing an R5 clue. Compared against the exact \texttt{RC2} oracle (which proves a theoretical minimum of 4 relaxed clues across the 4 UNSAT boards = 1.00/board), LBM + MaxSAT relaxed only 5 clues in total (1.25/UNSAT).
+
+\section{Direct Pairwise Comparison: LTN $\times$ LBM}
+Strictly following the pairwise protocol (same random seed for LTN and LBM on each board), we explicitly answer the five mandatory questions:
+
+\begin{enumerate}[leftmargin=*, itemsep=2pt, topsep=3pt]
+  \item \textbf{Identical solution?} At \texttt{seed=0}, LTN and LBM produced identical grids (\texttt{cells\_diff = 0}) on \textbf{18/30} boards --- all 18 unique-solution boards (plus multi-solution board 25) solved by both. Notably, on \textbf{Board 24} (\texttt{hard}, 2 valid solutions), \emph{both} achieved 0 violations yet differed in all \textbf{12 free cells} (\texttt{cells\_diff = 12}), discovering distinct valid solutions of the same KB! On the 7 cases solved only by LBM, LTN differed in 4--6 cells; on the 4 UNSAT boards, they differed in 1--6 cells.
+  \item \textbf{Which converged first and effect of difficulty?} LBM won on \textbf{30/30 (100\%)} of boards, maintaining an advantage of \textbf{533$\times$ on easy} (0.018~s vs.\ 9.86~s across 3 seeds), \textbf{328$\times$ on medium} (0.110~s vs.\ 35.96~s), and \textbf{218$\times$ on hard} (0.196~s vs.\ 42.64~s). The ratio narrows on hard boards because LBM runs the full 60,000 steps on the 3 UNSAT instances while LTN saturates at the 2,000-iteration cap ($\sim 67$~s).
+  \item \textbf{Stability across 3 seeds (\texttt{0, 1, 2}):} LTN solved \texttt{19 / 17 / 21} boards, varied its solution on \textbf{19/30} instances, and exhibited very high within-board time variance (\textbf{423.66~$\text{s}^2$}; overall 909.71~$\text{s}^2$; violation variance 7.29). LBM solved \texttt{26 / 24 / 25}, varied its solution on only \textbf{10/30} boards (concentrated in the 3 multi-solution and 4 UNSAT instances) with time variance \textbf{67,158$\times$ lower} (\textbf{0.0063~$\text{s}^2$}; violation variance 9.10 due to empty cells in UNSAT cases).
+  \item \textbf{Quality and $2\times 2$ Agreement Matrix (\texttt{seed=0}):} All 19 instances solved by both methods are equally valid (0 violations). The $2\times 2$ matrix displays strict dominance of LBM: \textbf{Both solved = 19}, \textbf{LTN only = 0}, \textbf{LBM only = 7} (continuous LTN local minima on SAT boards), and \textbf{Both failed = 4} (the exact 4 UNSAT boards).
+  \item \textbf{Error pattern by rule (R1--R4):} As illustrated in Figure~\ref{fig:comparison}(b), across all 33 LTN failures (90 runs), \textbf{R1 = 0 (0.0\%)} always --- because \texttt{argmax} enforces one digit per cell --- offloading all conflicts uniformly onto R2 (98; 37.1\%), R3 (84; 31.8\%), and R4 (82; 31.1\%). In contrast, across the 15 LBM failures, the raw binary vector $\mathbf{x} \in \{0,1\}^{64}$ exhibits \textbf{R1 = 10 (15.2\%)}, R2 = 14 (21.2\%), R3 = 38 (57.6\%), and R4 = 4 (6.1\%): in discrete states without forced \emph{one-hot} encoding, leaving a cell with 0 active bits costs less energy on UNSAT boards than simultaneously violating row, column, and block constraints!
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  % --- Panel (a): Solve Rate (%) ---
+  \draw[gray!50] (0,0) rectangle (7.6,4.7);
+  \node[font=\footnotesize\bfseries] at (3.8,4.35) {(a) Solve Rate on the 30 Boards (\%)};
+  \draw (0.95,0.95) -- (0.95,3.95);
+  \draw (0.95,0.95) -- (7.35,0.95);
+  \draw[cGrid, dashed] (0.95,2.45) -- (7.35,2.45);
+  \draw[cGrid, dashed] (0.95,3.95) -- (7.35,3.95);
+  \node[anchor=east] at (0.9,0.95) {0\%};
+  \node[anchor=east] at (0.9,2.45) {50\%};
+  \node[anchor=east] at (0.9,3.95) {100\%};
+  % Easy (90, 100, 90, 100 -> scale 3.0cm = 100%)
+  \fill[cLtn]   (1.25,0.95) rectangle (1.60,3.65);
+  \fill[cLbm]   (1.65,0.95) rectangle (2.00,3.95);
+  \fill[cLtnMs] (2.05,0.95) rectangle (2.40,3.65);
+  \fill[cLbmMs] (2.45,0.95) rectangle (2.80,3.95);
+  \node at (2.02,0.68) {Easy (10)};
+  % Medium (50, 90, 60, 100)
+  \fill[cLtn]   (3.35,0.95) rectangle (3.70,2.45);
+  \fill[cLbm]   (3.75,0.95) rectangle (4.10,3.65);
+  \fill[cLtnMs] (4.15,0.95) rectangle (4.50,2.75);
+  \fill[cLbmMs] (4.55,0.95) rectangle (4.90,3.95);
+  \node at (4.12,0.68) {Medium (10)};
+  % Hard (50, 70, 60, 100)
+  \fill[cLtn]   (5.45,0.95) rectangle (5.80,2.45);
+  \fill[cLbm]   (5.85,0.95) rectangle (6.20,3.05);
+  \fill[cLtnMs] (6.25,0.95) rectangle (6.60,2.75);
+  \fill[cLbmMs] (6.65,0.95) rectangle (7.00,3.95);
+  \node at (6.22,0.68) {Hard (10)};
+  % Legend (a)
+  \fill[cLtn]   (0.75,0.22) rectangle (0.97,0.42); \node[anchor=west] at (1.0,0.32) {LTN};
+  \fill[cLbm]   (1.85,0.22) rectangle (2.07,0.42); \node[anchor=west] at (2.1,0.32) {LBM};
+  \fill[cLtnMs] (3.00,0.22) rectangle (3.22,0.42); \node[anchor=west] at (3.25,0.32) {LTN+MaxSAT};
+  \fill[cLbmMs] (5.15,0.22) rectangle (5.37,0.42); \node[anchor=west] at (5.40,0.32) {LBM+MaxSAT};
+
+  % --- Panel (b): Violation Distribution in Failures (90 runs) ---
+  \begin{scope}[xshift=8.0cm]
+    \draw[gray!50] (0,0) rectangle (7.7,4.7);
+    \node[font=\footnotesize\bfseries] at (3.85,4.35) {(b) Violation Distribution in Failures (90 runs)};
+    \draw (0.95,0.95) -- (0.95,3.95);
+    \draw (0.95,0.95) -- (7.45,0.95);
+    \draw[cGrid, dashed] (0.95,2.45) -- (7.45,2.45);
+    \draw[cGrid, dashed] (0.95,3.95) -- (7.45,3.95);
+    \node[anchor=east] at (0.9,0.95) {0\%};
+    \node[anchor=east] at (0.9,2.45) {30\%};
+    \node[anchor=east] at (0.9,3.95) {60\%};
+    % Scale: 60% = 3.0cm -> 1% = 0.05cm
+    % R1: 0.0% vs 15.2% (0.76cm)
+    \fill[cErrLtn] (1.30,0.95) rectangle (1.80,0.95);
+    \node[cErrLtn, font=\tiny] at (1.55,1.08) {0\%};
+    \fill[cErrLbm] (1.86,0.95) rectangle (2.36,1.71);
+    \node[cErrLbm, font=\tiny] at (2.11,1.84) {15.2\%};
+    \node at (1.83,0.68) {R1 (Cell)};
+    % R2: 37.1% (1.855cm) vs 21.2% (1.06cm)
+    \fill[cErrLtn] (2.90,0.95) rectangle (3.40,2.805);
+    \node[cErrLtn, font=\tiny] at (3.15,2.93) {37.1\%};
+    \fill[cErrLbm] (3.46,0.95) rectangle (3.96,2.01);
+    \node[cErrLbm, font=\tiny] at (3.71,2.14) {21.2\%};
+    \node at (3.43,0.68) {R2 (Row)};
+    % R3: 31.8% (1.59cm) vs 57.6% (2.88cm)
+    \fill[cErrLtn] (4.50,0.95) rectangle (5.00,2.54);
+    \node[cErrLtn, font=\tiny] at (4.75,2.67) {31.8\%};
+    \fill[cErrLbm] (5.06,0.95) rectangle (5.56,3.83);
+    \node[cErrLbm, font=\tiny] at (5.31,3.95) {57.6\%};
+    \node at (5.03,0.68) {R3 (Col.)};
+    % R4: 31.1% (1.555cm) vs 6.1% (0.305cm)
+    \fill[cErrLtn] (6.10,0.95) rectangle (6.60,2.505);
+    \node[cErrLtn, font=\tiny] at (6.35,2.63) {31.1\%};
+    \fill[cErrLbm] (6.66,0.95) rectangle (7.16,1.255);
+    \node[cErrLbm, font=\tiny] at (6.91,1.38) {6.1\%};
+    \node at (6.63,0.68) {R4 (Block)};
+    % Legend (b)
+    \fill[cErrLtn] (0.55,0.22) rectangle (0.77,0.42); \node[anchor=west, font=\tiny] at (0.80,0.32) {LTN (33 failures, argmax zeroes R1)};
+    \fill[cErrLbm] (4.55,0.22) rectangle (4.77,0.42); \node[anchor=west, font=\tiny] at (4.80,0.32) {LBM vector $\mathbf{x}$ (15 failures)};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{(a) Solve rate by difficulty across the 30 boards (\texttt{seed=0}); (b) Contrast in rule violation patterns (R1--R4) across failures over 3 seeds --- highlighting synthetic \texttt{R1 = 0\%} in LTN vs.\ genuine \texttt{R1 = 15.2\%} in LBM.}
+\label{fig:comparison}
+\end{figure}
+
+\section{Generative Nature, Resolution Traces, and Extensions (Bonuses 1 and 2)}
+To verify the generative nature of LBM, we sampled 20 boards starting from a completely empty $4\times 4$ grid (0 clues, only the 448 R1--R4 clauses): with 1 restart, LBM generated \textbf{17/20 valid Sudokus (16 unique) in 0.52~s} (25.3~ms/grid, mean 5,149 steps); with 3 restarts, we obtained \textbf{20/20 valid (19 unique = 95\% diversity) in 0.51~s}. In practice, LTN cannot generate diverse solutions without external noise, yet offers end-to-end differentiability useful when coupled with perceptual neural networks; meanwhile, MaxSAT benefits LBM more (+13.3 percentage points in +27~ms) than LTN (+6.7 p.p., constrained by the 120~s timeout due to $\sim 66$~s per LTN failure).
+
+\medskip
+\noindent\fcolorbox{cBoxBorder}{cBoxBg}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize
+\textbf{Summary of 3 Complete Resolution Traces (\texttt{data/protocol/protocol\_report.json}):}\\[2pt]
+\textbf{(1) Board 10 (Medium, UNSAT) --- LBM + MaxSAT(\texttt{degree}), 1 repair (0.455~s):} Call 0 drops from $E=360 \to 60$ (6 viol: \texttt{R1=1, R2=3, R3=1, R4=1}). MaxSAT selects clue \texttt{(4,3)} (highest degree) and relaxes its \emph{soft clause}; Call 1 converges in 3,053 steps ($E=370 \to 0$) while preserving the other 3 clues.\\[2pt]
+\textbf{(2) Board 27 (Hard, UNSAT) --- LBM + MaxSAT(\texttt{greedy}), 2 repairs (0.706~s):} Call 0 stalls at $E=40$ (\texttt{R3=4}). At \texttt{iter=0}, \texttt{greedy} avoids the R5 penalty and resets free cell \texttt{(2,3)} (Regime~A); Call 1 remains at 4 violations $\to$ stall detection triggers Regime~B relaxing clue \texttt{(1,4)}; Call 2 converges in 1,733 steps ($E=0$).\\[2pt]
+\textbf{(3) Board 10 (Medium, UNSAT) --- LTN + MaxSAT(\texttt{degree}), 1 repair (53.69~s):} Call 0 plateaus at 2,000 iters (\texttt{sat}: $0.7329 \to 0.8826$, \texttt{loss}: $9.70 \to 0.145$, 8 viol, \texttt{R1=0}). MaxSAT relaxes clue \texttt{(2,1)}; Call 1 converges in only \textbf{200 iterations} (\texttt{n\_viol=0}).
+}}
+\medskip
+
+\noindent\textbf{Extensions (Bonus 1 --- \texttt{sudoku\_9x9/} and Bonus 2 --- \texttt{extra\_strategies.py}):} Table~\ref{tab:bonuses} summarizes our results at the $9\times 9$ scale (729 variables, 11,988 clauses) and for the extra strategies over the 30 $4\times 4$ boards. On $9\times 9$, LBM with \texttt{block\_swap} solved the classic 30-clue puzzle in \textbf{0.29~s}, generated a valid $9\times 9$ grid from scratch in \textbf{0.26~s}, and with MaxSAT(\texttt{degree}) repaired the \texttt{unsat\_31} instance in \textbf{1 repair} (\texttt{relaxed=[(1,3)]}, matching the exact \texttt{RC2} oracle!), whereas vectorized LTN solved \texttt{easy\_45} in 3.74~s but stalled at 32 violations on \texttt{classic\_30}. Among the $4\times 4$ extra strategies, fuzzy ablation confirmed that \texttt{AggregOrLuk} reaches \textbf{6/6 (100\%)} in LTN (vs.\ 0/6 for \texttt{AggregPMean}); \texttt{Block-Gibbs} solved 22/26 SAT in 106~ms; \texttt{Parallel Tempering} achieved 8/26 (showing that steep discrete steps $\Delta E=10$ favor geometric SA); and both \texttt{RC2} and the \texttt{AC-3+LBM+RC2} hybrid solved \textbf{30/30 in $\sim 2$--$3$~ms}.
+
+\begin{table}[htbp]
+\centering
+\caption{Extension results: (left) $9\times 9$ Sudoku (729 vars, 11,988 clauses); (right) Extra strategies on the $4\times 4$ benchmark (30 boards) and LTN fuzzy ablation (6 SAT instances).}
+\label{tab:bonuses}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc|lcc@{}}
+\toprule
+\textbf{Bonus 1: $9\times 9$ Sudoku (Instance)} & \textbf{LTN $9\times 9$} & \textbf{LBM $9\times 9$} & \textbf{LBM+MS / RC2} & \textbf{Bonus 2: Extra Strategy ($4\times 4$)} & \textbf{Solved} & \textbf{Mean Time} \\
+\midrule
+\texttt{easy\_45} (65 clues, SAT) & OK (3.74s) & OK (0.05s) & 0 rep. / 0.089s & LTN \texttt{AggregPMean} / \texttt{OrLuk} (6 SAT) & 0/6 vs.\ \textbf{6/6} & 14.1s / 8.8s \\
+\texttt{classic\_30} (30 clues, SAT) & Fail (32v) & \textbf{OK (0.29s)} & 0 rep. / 0.051s & LBM \texttt{Block-Gibbs} / \texttt{Parallel T.} & 22/30 vs.\ 8/30 & 106ms / 478ms \\
+\texttt{unsat\_31} (31 clues, UNSAT) & Fail (28v) & Fail (4v) & \textbf{1 rep. (2.72s)} / 1 & Exact \texttt{RC2} Oracle (Partial MaxSAT) & \textbf{30 / 30} (4 rel.) & \textbf{2.23 ms} \\
+Empty $9\times 9$ Board (Gen.) & --- & \textbf{OK (0.26s)} & --- & Hybrid \texttt{AC-3 + LBM + RC2} & \textbf{30 / 30} (4 rel.) & \textbf{3.32 ms} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Conclusion}
+We demonstrated that, over the exact same logical Sudoku Knowledge Base, the choice of reasoning mechanism dramatically governs performance, stability, and error structure. \textbf{LBM} combined with \textbf{MaxSAT(\texttt{degree})} delivered the strongest balance between generative probabilistic reasoning and symbolic correction (30/30 on $4\times 4$ in 0.126~s; $9\times 9$ solving and generation in $<0.3$~s), whereas \textbf{LTN} --- although highly sensitive to existential aggregator semantics and more expensive on CPU --- provides a valuable differentiable framework for end-to-end neural settings. Finally, coupling symbolic propagation (\texttt{AC-3}), \texttt{RC2} oracles, and Boltzmann sampling highlights the potential of hybrid NeSy architectures. All source code, automated tests (40/40 passing), and experimental data are publicly available in the project repository.
+
+\section*{References}
+\begin{list}{}{\setlength{\leftmargin}{12pt}\setlength{\itemindent}{-12pt}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\small}
+  \item Badreddine, S., d'Avila Garcez, A., Serafini, L., and Spranger, M. (2022). Logic Tensor Networks. \emph{Artificial Intelligence}, 303:103649.
+  \item Cai, S. and Lei, Z. (2020). Old techniques in new ways: Clause weighting, unit propagation and hybridization for maximum satisfiability (SATLike). \emph{Artificial Intelligence}, 287:103354.
+  \item Dechter, R. (2003). \emph{Constraint Processing}. Morgan Kaufmann Publishers.
+  \item Hinton, G. E. (2002). Training products of experts by minimizing contrastive divergence. \emph{Neural Computation}, 14(8):1771--1800.
+  \item Ignatiev, A., Morgado, A., and Marques-Silva, J. (2018). PySAT: A Python Toolkit for Prototyping with SAT Oracles. In \emph{Proc.\ SAT 2018}, LNCS 10929, pp.~428--437.
+  \item Lewis, R. (2007). Metaheuristics can solve Sudoku puzzles. \emph{Journal of Heuristics}, 13(4):387--401.
+  \item Morris, P. (1993). The Breakout Method for Escaping from Local Minima. In \emph{Proc.\ AAAI-93}, pp.~40--45.
+  \item Orvalho, P., Aleny\`a, G., and Many\`a, F. (2026). MaxSAT-Based Feedback for Sudoku. \emph{arXiv preprint}.
+  \item Selman, B., Kautz, H. A., and Cohen, B. (1994). Noise Strategies for Improving Local Search. In \emph{Proc.\ AAAI-94}, pp.~337--343.
+  \item Tran, S., Mota, E., and d'Avila Garcez, A. (2026). Reasoning in Neurosymbolic AI: Logical Boltzmann Machines. \emph{Course material --- ICOMP/UFAM}.
+\end{list}
+
+\end{document}
